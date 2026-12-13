@@ -1,6 +1,16 @@
 # Place a copy of this config to ~/.aerospace.toml
 # After that, you can edit ~/.aerospace.toml to your liking
 
+# Config version for compatibility and deprecations.
+config-version = 2
+
+# Keep configured workspaces available for keybindings and SketchyBar even when empty.
+persistent-workspaces = [
+    "1", "2", "3", "4",
+    "Anki", "Term", "Mail", "Notes", "WhatsApp", "Slack",
+    "ChatGPT", "GitHub", "Jira", "Bots",
+]
+
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
 # Available commands: https://nikitabobko.github.io/AeroSpace/commands
@@ -244,5 +254,6 @@ automatically-unhide-macos-hidden-apps = false
 [workspace-to-monitor-force-assignment]
 1 = 'main'
 2 = 'main'
-3 = 'secondary'
-4 = 'secondary'
+# Prefer the second display, but fall back cleanly when it is disconnected.
+3 = ['secondary', 'main']
+4 = ['secondary', 'main']

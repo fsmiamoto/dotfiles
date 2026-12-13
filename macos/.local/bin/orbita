@@ -1,14 +1,10 @@
 #!/bin/sh
-# Started by AeroSpace. The OpenAI mark is the standalone path from MLflow's openai.svg.
 set -eu
-export PATH="/opt/homebrew/bin:$PATH"
-app="$HOME/Code/orbita"
-icons="$HOME/.config/orbita"
-export ORBITA_SVGS="{\"Anki\":\"$icons/anki.svg\",\"ChatGPT\":\"$icons/chatgpt.svg\",\"Bots\":\"$icons/bots.svg\"}"
 
-if [ ! -x "$app/.build/debug/orbita" ]; then
-    echo "Build orbita first: cd $app && swift build" >&2
-    exit 1
-fi
-pgrep -x orbita >/dev/null && exit 0
-exec "$app/.build/debug/orbita" --live
+for launcher in /opt/homebrew/bin/orbita /usr/local/bin/orbita; do
+    if [ -x "$launcher" ]; then
+        exec "$launcher" "$@"
+    fi
+done
+echo "Install orbita with: brew install fsmiamoto/tap/orbita" >&2
+exit 1

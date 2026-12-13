@@ -1,0 +1,4 @@
+[svgs]
+Anki = "anki.svg"
+Bots = "bots.svg"
+ChatGPT = "chatgpt.svg" # OpenAI mark from MLflow’s openai.svg

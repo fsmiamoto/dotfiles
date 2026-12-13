@@ -2,3 +2,15 @@
 Anki = "anki.svg"
 Bots = "bots.svg"
 ChatGPT = "chatgpt.svg" # OpenAI mark from MLflow’s openai.svg
+
+[symbols]
+Brave = "safari"
+Cal = "calendar"
+GitHub = "chevron.left.forwardslash.chevron.right"
+Grok = "circle.slash"
+Jira = "checkmark.diamond"
+Mail = "envelope"
+Notes = "note.text"
+Slack = "number"
+Term = "terminal"
+WhatsApp = "phone.bubble"

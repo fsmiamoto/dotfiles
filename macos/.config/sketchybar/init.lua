@@ -6,9 +6,17 @@ sbar = require("sketchybar")
 
 -- Bundle the entire initial configuration into a single message to sketchybar
 sbar.begin_config()
-require("bar")
-require("default")
-require("items")
+local selection = io.open(os.getenv("HOME") .. "/.cache/sketchybar-orbit")
+local variant = selection and selection:read("l")
+if selection then selection:close() end
+
+if variant == "c" or variant == "d" then
+	require("orbit")(variant)
+else
+	require("bar")
+	require("default")
+	require("items")
+end
 sbar.end_config()
 
 -- Run the event loop of the sketchybar module (without this there will be no

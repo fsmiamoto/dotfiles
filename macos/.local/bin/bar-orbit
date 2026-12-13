@@ -1,0 +1,13 @@
+#!/bin/sh
+# Local preview selection; leave the normal config as the default.
+set -eu
+state="$HOME/.cache/sketchybar-orbit"
+case "${1:-}" in
+    c|C|d|D)
+        mkdir -p "$HOME/.cache"
+        printf '%s\n' "$1" | tr CD cd > "$state" ;;
+    off) rm -f "$state" ;;
+    '') if [ -f "$state" ]; then cat "$state"; else echo off; fi; exit ;;
+    *) echo 'usage: bar-orbit [c|d|off]' >&2; exit 2 ;;
+esac
+sketchybar --reload

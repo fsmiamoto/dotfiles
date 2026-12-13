@@ -11,6 +11,7 @@ local workspace_to_icon = {
 	["Jira"] = "",
 	["GitHub"] = "",
 	["ChatGPT"] = "",
+	["Grok"] = "󰚩",
 	["Cal"] = "",
 	["Anki"] = "",
 	["WhatsApp"] = "",

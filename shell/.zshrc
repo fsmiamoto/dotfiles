@@ -13,8 +13,9 @@ else
     ANTIDOTE_PATH="$HOME/.antidote/antidote.zsh"
 fi
 
-[ ! -f ~/.zsh/plugins.sh ] && [ -f "$ANTIDOTE_PATH" ] && source "$ANTIDOTE_PATH" && antidote bundle < ~/.zsh/plugins.txt > ~/.zsh/plugins.sh
-[ -f ~/.zsh/plugins.sh ] && source ~/.zsh/plugins.sh
+if [[ -f "$ANTIDOTE_PATH" ]]; then
+    source "$ANTIDOTE_PATH" && antidote load ~/.zsh/plugins.txt ~/.zsh/plugins.sh
+fi
 
 # Alias expansion
 [ -f ~/.zsh/alias_expansion.zsh ] && source ~/.zsh/alias_expansion.zsh

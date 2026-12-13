@@ -9,12 +9,7 @@ after-login-command = []
 # You can use it to add commands that run after AeroSpace startup.
 # 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
-after-startup-command = [ 'exec-and-forget sketchybar', 'exec-and-forget borders' ]
-
-# Notify Sketchybar about workspace change
-exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
-]
+after-startup-command = [ 'exec-and-forget "$HOME/.local/bin/orbita"', 'exec-and-forget borders' ]
 
 # Start AeroSpace at login
 start-at-login = true
@@ -136,6 +131,7 @@ automatically-unhide-macos-hidden-apps = false
     alt-c = 'workspace ChatGPT'
     alt-g = 'workspace GitHub'
     alt-i = 'workspace Jira'
+    alt-b = 'workspace Bots'
 
     alt-f = 'fullscreen'
     alt-q = 'close'
@@ -153,6 +149,7 @@ automatically-unhide-macos-hidden-apps = false
     alt-shift-c = 'move-node-to-workspace ChatGPT'
     alt-shift-g = 'move-node-to-workspace GitHub'
     alt-shift-i = 'move-node-to-workspace Jira'
+    alt-shift-b = 'move-node-to-workspace Bots'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
     alt-tab = 'workspace-back-and-forth'
@@ -205,6 +202,14 @@ automatically-unhide-macos-hidden-apps = false
     run = 'move-node-to-workspace ChatGPT'
 
 [[on-window-detected]]
+    if.app-id = 'app.openbot.desktop'
+    run = 'move-node-to-workspace Bots'
+
+[[on-window-detected]]
+    if.app-id = 'com.anysphere.sand' # Grok Bot desktop app
+    run = 'move-node-to-workspace Bots'
+
+[[on-window-detected]]
     if.app-id = 'com.google.Chrome.app.mjoklplbddabcmpepnokjaffbmgbkkgg' # GitHub PWA
     run = 'move-node-to-workspace GitHub'
 
@@ -229,7 +234,7 @@ automatically-unhide-macos-hidden-apps = false
     run= "layout floating"
 
 [[on-window-detected]]
-    if.app-id = 'net.ankiweb.dtop'
+    if.app-id = 'net.ankiweb.anki'
     run = 'move-node-to-workspace Anki'
 
 [[on-window-detected]]

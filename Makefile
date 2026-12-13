@@ -157,6 +157,8 @@ ifeq ($(UNAME_S),Darwin)
 	@defaults write com.apple.screencapture type -string "png"
 	@mkdir -p "$$HOME/Documents/Screenshots"
 	@defaults write com.apple.screencapture location -string "$$HOME/Documents/Screenshots"
+	@# AeroSpace is more stable when all displays share one macOS Space (logout required).
+	@defaults write com.apple.spaces spans-displays -bool true
 	@killall SystemUIServer 2>/dev/null || true
 
 	@defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool false

@@ -1,0 +1,61 @@
+#!/bin/zsh
+
+# Daily Homebrew and Pi maintenance, invoked by launchd.
+set -u
+
+export HOME="${HOME:-/Users/fmiamoto}"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+readonly log_dir="$HOME/Library/Logs"
+readonly log_file="$log_dir/dotfiles-update.log"
+mkdir -p "$log_dir"
+
+# Bound the log before launchd opens this run's output.
+if [[ -f "$log_file" ]] && (( $(wc -l < "$log_file") > 5000 )); then
+  tail -n 2500 "$log_file" > "$log_file.tmp"
+  mv "$log_file.tmp" "$log_file"
+fi
+exec >> "$log_file" 2>&1
+
+failed=()
+
+run_step() {
+  local name="$1"
+  shift
+
+  printf '\n[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$name"
+  if "$@"; then
+    printf '[%s] OK: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$name"
+  else
+    local status=$?
+    printf '[%s] FAILED (%d): %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$status" "$name"
+    failed+=("$name")
+  fi
+}
+
+printf '\n========== update run: %s ==========\n' "$(date '+%Y-%m-%d %H:%M:%S')"
+
+if command -v brew >/dev/null 2>&1; then
+  run_step "Homebrew metadata" brew update
+  run_step "Homebrew packages" brew upgrade
+  run_step "Homebrew cleanup" brew cleanup
+else
+  print -r -- "Homebrew not found on PATH"
+  failed+=("Homebrew unavailable")
+fi
+
+if command -v pi >/dev/null 2>&1; then
+  run_step "Pi harness and packages" pi update --all
+else
+  print -r -- "Pi not found on PATH"
+  failed+=("Pi unavailable")
+fi
+
+if (( ${#failed[@]} )); then
+  summary="${(j:, :)failed}"
+  printf '[%s] Update run failed: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$summary"
+  /usr/bin/osascript -e "display notification \"$summary\" with title \"Automatic updates failed\"" >/dev/null 2>&1 || true
+  exit 1
+fi
+
+printf '[%s] Update run completed successfully\n' "$(date '+%Y-%m-%d %H:%M:%S')"

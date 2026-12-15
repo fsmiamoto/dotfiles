@@ -1,3 +1,11 @@
+auto_hide = false
+
+[colors]
+appearance = "dark"
+
+[colors.dark]
+accent = "#9689FF"
+
 [svgs]
 Anki = "anki.svg"
 Bots = "bots.svg"

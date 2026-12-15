@@ -1,0 +1,16 @@
+// Public middleware ABI: SakanaAI/SakanaCode core/wit/middleware/middleware.wit (Apache-2.0).
+package sakanacode:middleware@0.1.0;
+
+interface host {
+    log: func(level: string, message: string);
+    simple-call-llm: func(system-prompt: string, user-message: string) -> string;
+    parameters: func() -> string;
+    get-state: func() -> string;
+    set-state: func(value-json: string);
+}
+
+world middleware-module {
+    import host;
+    export handle: func(event-json: string) -> string;
+    export slash-commands: func(context-json: string) -> string;
+}

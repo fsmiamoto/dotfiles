@@ -1,0 +1,29 @@
+name = "@fsmiamoto/pi-habits"
+version = "0.1.0"
+description = "User workflow conventions, session checkpoints, and a context handoff reminder."
+kind = "middleware.wasm_module"
+api_version = "1.0.0"
+source = "./pi_habits.wasm"
+trust = "sandboxed-runtime"
+# Append after the standard system prompt, AGENTS.md, and skill index.
+priority = 0
+
+[build]
+toolchain = "cargo-component"
+
+[links]
+wasi = true
+
+[contributes]
+hooks = ["model.before_call", "tool.before_execute", "turn.end"]
+
+[permissions]
+middleware_actions = ["model.system.replace", "model.tool.inject", "tool.short_circuit"]
+
+[limits]
+timeout_ms = 1000
+memory_mb = 32
+max_output_bytes = 262144
+
+[parameters]
+handoff_tokens = 100000

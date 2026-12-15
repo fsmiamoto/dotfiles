@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# User-run job control for dev servers and watchers; separate from agent panes.
+set -euo pipefail
+
+usage() {
+  echo 'Usage: sakana-bg start NAME -- COMMAND [ARG ...] | list | stop NAME' >&2
+  exit 2
+}
+
+command -v tmux >/dev/null || { echo 'sakana-bg requires tmux' >&2; exit 1; }
+action=${1:-}
+case "$action" in
+  start) [[ $# -ge 4 && $3 == -- ]] || usage ;;
+  stop) [[ $# -eq 2 ]] || usage ;;
+  list) [[ $# -eq 1 ]] || usage ;;
+  *) usage ;;
+esac
+
+cwd=$(pwd -P)
+root=$(git rev-parse --show-toplevel 2>/dev/null || printf '%s\n' "$cwd")
+# Scope names to a single worktree, including when jobs start in a subdirectory.
+key=$(printf '%s' "$root" | git hash-object --stdin)
+mux=(tmux -L sakana-bg -f /dev/null)
+
+if [[ $action == list ]]; then
+  sessions=$("${mux[@]}" list-sessions -F '#{session_name}' 2>/dev/null) || sessions=
+  while IFS= read -r session; do
+    if [[ $session == "$key-"* ]]; then printf '%s\n' "${session#"$key-"}"; fi
+  done <<< "$sessions"
+  exit 0
+fi
+
+name=$2
+if [[ ! $name =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$ ]]; then
+  echo 'Use a job name of 1–48 letters, digits, underscores or hyphens, starting with a letter or digit.' >&2
+  exit 2
+fi
+session=$key-$name
+
+if [[ $action == stop ]]; then
+  "${mux[@]}" kill-session -t "=$session"
+  printf 'Stopped %s\n' "$name"
+  exit 0
+fi
+
+if "${mux[@]}" has-session -t "=$session" 2>/dev/null; then
+  printf '%s is already running in this worktree\n' "$name" >&2
+  exit 1
+fi
+
+shift 3
+state=$root/.sakana/bg
+if [[ -L $root/.sakana || -L $state ]]; then
+  echo 'Refusing a symlinked background log directory.' >&2
+  exit 1
+fi
+umask 077
+mkdir -p "$state"
+log=$(mktemp "$state/$name.log.XXXXXX")
+# Pass argv directly to the pane launcher, not as interpolated shell code.
+# shellcheck disable=SC2016
+if ! "${mux[@]}" new-session -d -s "$session" -c "$cwd" \
+  /bin/sh -c 'log=$1; shift; exec "$@" >> "$log" 2>&1' sakana-bg "$log" "$@"; then
+  printf 'Could not launch %s; log: %s\n' "$name" "$log" >&2
+  exit 1
+fi
+printf 'Launched %s; check readiness in %s\n' "$name" "$log"

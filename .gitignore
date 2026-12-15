@@ -5,6 +5,7 @@ plans
 NOTES.md
 PROGRESS.md
 .scratch
+.sakana/
 *.html
 node_modules/
 

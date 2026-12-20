@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Focus the current directory's Herdr space, creating it only if missing."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+projects = Path.home() / "Code/herdr-extensions/projects"
+if not (projects / "picker.py").is_file():
+    sys.exit(f"hw: Projects is missing at {projects}")
+sys.path.insert(0, str(projects))
+from picker import (
+    HerdrClient,
+    HerdrError,
+    ProjectError,
+    SubprocessRunner,
+    activate_project,
+)
+
+
+class ShellClient(HerdrClient):
+    def create_workspace(self, cwd: str) -> None:
+        # Preserve the shell shortcut's label and optional create flags.
+        args = [
+            self.binary,
+            "workspace",
+            "create",
+            "--cwd",
+            cwd,
+            "--label",
+            Path(cwd).name,
+            "--focus",
+            *sys.argv[1:],
+        ]
+        raise SystemExit(subprocess.call(args))
+
+
+try:
+    cwd = Path(os.environ.get("PWD") or os.getcwd())
+    if not cwd.samefile("."):
+        cwd = Path.cwd()
+    activate_project(cwd, ShellClient("herdr", SubprocessRunner()))
+except (HerdrError, ProjectError, OSError) as error:
+    sys.exit(f"hw: {error}")

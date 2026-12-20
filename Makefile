@@ -221,5 +221,18 @@ sync-skills:
 		exit 1; \
 	fi
 	@mansk sync
+	@if command -v sakana >/dev/null 2>&1; then $(MAKE) sync-sakana; fi
 
-.PHONY: backup install migrate unstow packages dump scripts config homebrew defaults theme-colors sync-skills cargo-tools herdr-extensions hooks
+sync-sakana:
+	@python3 sakana/sync_skills.py
+	@mkdir -p $(HOME)/.local/bin
+	@if [ -e "$(HOME)/.local/bin/sakana-bg" ] && [ ! -L "$(HOME)/.local/bin/sakana-bg" ]; then \
+		echo "Keeping existing ~/.local/bin/sakana-bg (not a symlink)"; \
+	else \
+		ln -sfn "../../.dotfiles/sakana/bin/sakana-bg" "$(HOME)/.local/bin/sakana-bg"; \
+	fi
+
+sakana-middleware:
+	@bash sakana/install-middleware.sh
+
+.PHONY: backup install migrate unstow packages dump scripts config homebrew defaults theme-colors sync-skills sync-sakana sakana-middleware cargo-tools herdr-extensions hooks
